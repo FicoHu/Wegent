@@ -8,8 +8,3 @@ from fastapi import APIRouter
 
 # Create a global API router instance
 api_router = APIRouter()
-
-
-def get_api_router() -> APIRouter:
-    """Return the global API router instance."""
-    return api_router

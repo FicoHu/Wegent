@@ -125,11 +125,6 @@ class CustomMcpAppSpec:
 _custom_mcp_app_specs: dict[str, CustomMcpAppSpec] = {}
 
 
-def register_custom_mcp_app(spec: CustomMcpAppSpec) -> None:
-    """Register or replace a deployment-specific MCP app before startup."""
-    _custom_mcp_app_specs[spec.name] = spec
-
-
 @dataclass(frozen=True)
 class ExternalKnowledgeUser:
     id: int
@@ -422,11 +417,6 @@ _interactive_form_question_request_token_info: contextvars.ContextVar[
 _interactive_form_question_tools_registered = False
 
 
-def _get_interactive_form_question_token_info_from_context() -> Optional[TaskTokenInfo]:
-    """Get token info from interactive_form_question MCP request context."""
-    return _interactive_form_question_request_token_info.get()
-
-
 def _register_interactive_form_question_tools() -> None:
     """Register interactive_form_question tools from @mcp_tool decorated endpoints.
 
@@ -485,11 +475,6 @@ _prompt_optimization_request_token_info: contextvars.ContextVar[
 _prompt_optimization_tools_registered = False
 
 
-def _get_prompt_optimization_token_info_from_context() -> Optional[TaskTokenInfo]:
-    """Get token info from prompt_optimization MCP request context."""
-    return _prompt_optimization_request_token_info.get()
-
-
 def _register_prompt_optimization_tools() -> None:
     """Register prompt_optimization tools from @mcp_tool decorated endpoints.
 
@@ -546,11 +531,6 @@ _subscription_request_token_info: contextvars.ContextVar[Optional[TaskTokenInfo]
 
 # Flag to track if tools have been registered
 _subscription_tools_registered = False
-
-
-def _get_subscription_token_info_from_context() -> Optional[TaskTokenInfo]:
-    """Get token info from subscription MCP request context."""
-    return _subscription_request_token_info.get()
 
 
 def _register_subscription_tools() -> None:
@@ -1011,11 +991,6 @@ def _build_external_knowledge_mcp_app(
     return build_external_knowledge_mcp_app(mount_path)
 
 
-def _create_system_mcp_app() -> Starlette:
-    """Create Starlette app for system MCP server."""
-    return _build_mcp_app(_SYSTEM_MCP_SPEC)
-
-
 def _create_knowledge_mcp_app() -> Starlette:
     """Create Starlette app for knowledge MCP server."""
     return _build_mcp_app(_KNOWLEDGE_MCP_SPEC)
@@ -1120,46 +1095,6 @@ def get_mcp_knowledge_config(backend_url: str, auth_token: str) -> Dict[str, Any
     )
 
 
-def get_mcp_interactive_form_question_config(
-    backend_url: str, auth_token: str
-) -> Dict[str, Any]:
-    """Get interactive_form_question MCP server configuration for Skill injection.
-
-    Args:
-        backend_url: Backend URL (e.g., "http://localhost:8000")
-        auth_token: Authentication token for MCP server (uses placeholder for Skill)
-
-    Returns:
-        MCP server configuration dictionary
-    """
-    return _build_streamable_http_config(
-        name="wegent-interactive-form-question",
-        url=f"{backend_url}{INTERACTIVE_FORM_MCP_MOUNT_PATH}{INTERACTIVE_FORM_MCP_TRANSPORT_PATH}",
-        auth_token=auth_token,
-        timeout=300,  # 5 minutes for user response
-    )
-
-
-def get_mcp_prompt_optimization_config(
-    backend_url: str, auth_token: str
-) -> Dict[str, Any]:
-    """Get prompt_optimization MCP server configuration for Skill injection.
-
-    Args:
-        backend_url: Backend URL (e.g., "http://localhost:8000")
-        auth_token: Authentication token for MCP server (uses placeholder for Skill)
-
-    Returns:
-        MCP server configuration dictionary
-    """
-    return _build_streamable_http_config(
-        name="wegent-prompt-optimization",
-        url=f"{backend_url}{PROMPT_OPTIMIZATION_MCP_MOUNT_PATH}{PROMPT_OPTIMIZATION_MCP_TRANSPORT_PATH}",
-        auth_token=auth_token,
-        timeout=300,  # 5 minutes for prompt optimization
-    )
-
-
 def _normalize_prefix(prefix: str) -> str:
     if not prefix:
         return ""
@@ -1205,24 +1140,6 @@ def _build_streamable_http_config(
             "timeout": timeout,
         }
     }
-
-
-def get_mcp_subscription_config(backend_url: str, auth_token: str) -> Dict[str, Any]:
-    """Get subscription MCP server configuration for Skill injection.
-
-    Args:
-        backend_url: Backend URL (e.g., "http://localhost:8000")
-        auth_token: Authentication token for MCP server (uses placeholder for Skill)
-
-    Returns:
-        MCP server configuration dictionary
-    """
-    return _build_streamable_http_config(
-        name="wegent-subscription",
-        url=f"{backend_url}{SUBSCRIPTION_MCP_MOUNT_PATH}{SUBSCRIPTION_MCP_TRANSPORT_PATH}",
-        auth_token=auth_token,
-        timeout=60,
-    )
 
 
 def get_mcp_wework_space_config(backend_url: str, auth_token: str) -> Dict[str, Any]:
